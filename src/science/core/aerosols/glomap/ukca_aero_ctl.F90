@@ -83,6 +83,7 @@ USE ukca_um_legacy_mod, ONLY: stashcode_glomap_sec,                            &
                               item1_dust3mode_diags, itemN_dust3mode_diags,    &
                               item1_microplastic_diags,                        &
                               itemN_microplastic_diags,                        &
+                              item1_ssaitsol_diags, itemN_ssaitsol_diags,      &
                               log_v, umErf, rgas => r
 
 USE ukca_drydiam_field_mod, ONLY: drydiam
@@ -257,7 +258,12 @@ USE ukca_setup_indices, ONLY: ntraer, nbudaer, mh2o2f, mh2so4,                 &
                               nmascoagmpintr53, nmascoagmpintr54,              &
                               nmascoagmpintr64, nmasmergmpintr23,              &
                               nmasmergmpintr34, nmasagedmpintr52,              &
-                              nmasagedmpintr63, nmasagedmpintr74
+                              nmasagedmpintr63, nmasagedmpintr74,              &
+                              !Aitken soluble SS
+                              nmasddepssaitsol, nmasnuscssaitsol,              &
+                              nmasimscssaitsol, nmascoagssintr23,              &
+                              nmascoagssintr24, nmasmergssintr23,              &
+                              nmasprocssintr23
 
 USE ukca_trop_hetchem_mod, ONLY: ukca_trop_hetchem,                            &
                                  ihet_n2o5, ihet_ho2_ho2
@@ -477,6 +483,8 @@ INTEGER, PARAMETER :: interoff = 0
 ! Switch to turn off inter-modal coagulation
 INTEGER, PARAMETER :: idustems = 0
 ! Switch for using Pringle scheme (=1) or AEROCOMdaily (=2)
+INTEGER :: iimscav
+! Switch for chosen impaction scavenging scheme
 
 REAL :: dp0                               ! Diam (nm)
 !
@@ -518,8 +526,6 @@ REAL :: act
 
 ! Switch for convective rainout (.FALSE. if done with convective transport)
 LOGICAL :: lcvrainout
-! Switch to turn on the new impaction scavenging scheme for dust
-LOGICAL :: l_dust_mp_slinn_impc_scav
 
 ! Used for debug output
 LOGICAL (KIND=log_small), ALLOCATABLE, SAVE :: mode_tracer_debug(:)
@@ -868,13 +874,23 @@ END IF
 
 ! If new Slinn impaction scavenging scheme is on for dust then turn on flag
 ! (input to UKCA_AERO_STEP) and initialise scavenging arrays
-l_dust_mp_slinn_impc_scav = glomap_config%l_dust_mp_slinn_impc_scav
+IF (glomap_config%l_dust_mp_slinn_impc_scav) THEN
+  IF (glomap_config%i_mode_setup == 11) THEN
+    iimscav = 2  ! Double moment All modes
+  ELSE
+    iimscav = 1  ! Double moment Insoluble dust only
+  END IF
+ELSE
+  iimscav = 0  ! Single moment scheme
+END IF
 IF (firstcall .AND. verbose > 0) THEN
   WRITE(umMessage, '(A27,L7)') 'L_DUST_MP_SLINN_IMPC_SCAV=',                   &
                                glomap_config%l_dust_mp_slinn_impc_scav
   CALL umPrint(umMessage, src='ukca_aero_ctl')
 END IF
-IF (l_dust_mp_slinn_impc_scav) CALL ukca_impc_scav_dust_init(verbose)
+IF (glomap_config%l_dust_mp_slinn_impc_scav) THEN
+  CALL ukca_impc_scav_dust_init(verbose)
+END IF
 
 ! Set IEXTRA_CHECKS to control checking for unacceptable MDT values
 ! With IEXTRA_CHECKS = 0, code in UKCA_AERO_CTL checks that mdt is above
@@ -1268,7 +1284,7 @@ END IF
 !$OMP drain, drydiam, dryox_in_aer, dsnow, dtc, dtm, dtz,                      &
 !$OMP firstcall, glomap_config, glomap_variables,                              &
 !$OMP iactmethod, ibln, iextra_checks, imscav_on, inucscav,                    &
-!$OMP jpctr, l_dust_mp_slinn_impc_scav, l_ukca_cmip6_diags, l_ukca_mode_diags, &
+!$OMP jpctr, iimscav, l_ukca_cmip6_diags, l_ukca_mode_diags,                   &
 !$OMP l_ukca_pm_diags, land_fraction, lbase, lcvrainout,                       &
 !$OMP log_sigmag, lscat_zhang,                                                 &
 !$OMP mass, mdtmin, mdwat_diag, mfrac_0, mh2o2f, mh2so4, mlo,                  &
@@ -1345,6 +1361,8 @@ END IF
 !$OMP nmascoagmpintr64, nmasagedmpintr52, nmasagedmpintr63, nmasagedmpintr74,  &
 !$OMP nmasmergmpintr23, nmasmergmpintr34, nmasddepmpsupins, nmasnuscmpsupins,  &
 !$OMP nmasimscmpsupins, nmasagedmpintr84,                                      &
+!$OMP nmasddepssaitsol, nmasnuscssaitsol, nmasimscssaitsol, nmascoagssintr23,  &
+!$OMP nmascoagssintr24, nmasmergssintr23, nmasprocssintr23,                    &
 !$OMP nmax_mode_diags,nmr_index,nucl_on, nseg,nukca_d1items,                   &
 !$OMP wetox_on, cond_on, coag_on,                                              &
 !$OMP fine_no3_prod_on, coarse_no3_prod_on, hno3_uptake_coeff,                 &
@@ -2056,8 +2074,7 @@ DO ik = 1, nseg
     CALL umPrint(umMessage, src='ukca_aero_ctl')
     WRITE(umMessage, '(A12,L7)') 'lcvrainout=', lcvrainout
     CALL umPrint(umMessage, src='ukca_aero_ctl')
-    WRITE(umMessage, '(A23,L7)') 'l_dust_mp_slinn_impc_scav=',                 &
-                                  l_dust_mp_slinn_impc_scav
+    WRITE(umMessage, '(A15,I4)') 'iimscav=', iimscav
     CALL umPrint(umMessage, src='ukca_aero_ctl')
     WRITE(umMessage, '(A15,I4)') 'VERBOSE=', verbose
     CALL umPrint(umMessage, src='ukca_aero_ctl')
@@ -2090,7 +2107,7 @@ DO ik = 1, nseg
                       fine_no3_prod_on, coarse_no3_prod_on, hno3_uptake_coeff, &
                       ifuchs, idcmfp, icondiam, ibln, i_nuc_method,            &
                       iactmethod, iddepaer, inucscav, ichem,                   &
-                      lcvrainout, l_dust_mp_slinn_impc_scav, verbose_local,    &
+                      lcvrainout, iimscav, verbose_local,                      &
                       checkmd_nd, intraoff, interoff,                          &
                       seg_s0_dot_condensable, seg_lwc,seg_clwc, seg_pvol,      &
                       seg_pvol_wat, seg_jlabove, seg_ilscat, seg_n_merge_1d,   &
@@ -2480,7 +2497,9 @@ DO ik = 1, nseg
            (ukcaD1codes(n)%item >= item1_dust3mode_diags .AND.                 &
             ukcaD1codes(n)%item <= itemN_dust3mode_diags) .OR.                 &
            (ukcaD1codes(n)%item >= item1_microplastic_diags .AND.              &
-            ukcaD1codes(n)%item <= itemN_microplastic_diags)) .AND.            &
+            ukcaD1codes(n)%item <= itemN_microplastic_diags) .OR.              &
+           (ukcaD1codes(n)%item >= item1_ssaitsol_diags .AND.                  &
+            ukcaD1codes(n)%item <= itemN_ssaitsol_diags)) .AND.                &
           ukcaD1codes(n)%item /= imdi) THEN
         k = k + 1
 
@@ -2581,6 +2600,15 @@ DO ik = 1, nseg
         ! aged MP -- 734-737
         ! merg MP -- 738-739
         ! pvol MP -- 740-746
+        ! ***** AIT SOL SS *****:
+        ! prim SS -- 764
+        ! ddep SS -- 765
+        ! nusc SS -- 766
+        ! imsc SS -- 767
+        ! proc SS -- 768
+        ! coag SS -- 769-770
+        ! merg SS -- 771
+        ! pvol SS -- 772
 
         IF (firstcall .AND. verbose > 0 ) THEN
           WRITE(umMessage, '(A,3I6)') 'About to set mode diagnostics for'//    &
@@ -4437,6 +4465,50 @@ DO ik = 1, nseg
           CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
                           seg_pvol(i_start_cp:i_end_cp),                       &
                           mode_diags(1, 1, 1, k))
+          !! SS AIT SOL	 DIAGNOSTICS
+        CASE (item1_mode_diags+563)
+          !           Do nothing, SS emissions not handled here
+        CASE (item1_mode_diags+564)
+          CALL select_array_segment(nbs, 0, nmasddepssaitsol, i_start, i_end)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_bud_aer_mas(i_start:i_end),                      &
+                          mode_diags(1, 1, 1, k))
+        CASE (item1_mode_diags+565)
+          CALL select_array_segment(nbs, 0, nmasnuscssaitsol, i_start, i_end)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_bud_aer_mas(i_start:i_end),                      &
+                          mode_diags(1, 1, 1, k))
+        CASE (item1_mode_diags+566)
+          CALL select_array_segment(nbs, 0, nmasimscssaitsol, i_start, i_end)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_bud_aer_mas(i_start:i_end),                      &
+                          mode_diags(1, 1, 1, k))
+        CASE (item1_mode_diags+567)
+          CALL select_array_segment(nbs, 0, nmasprocssintr23, i_start, i_end)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_bud_aer_mas(i_start:i_end),                      &
+                          mode_diags(1, 1, 1, k))
+        CASE (item1_mode_diags+568)
+          CALL select_array_segment(nbs, 0, nmascoagssintr23, i_start, i_end)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_bud_aer_mas(i_start:i_end),                      &
+                          mode_diags(1, 1, 1, k))
+        CASE (item1_mode_diags+569)
+          CALL select_array_segment(nbs, 0, nmascoagssintr24, i_start, i_end)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_bud_aer_mas(i_start:i_end),                      &
+                          mode_diags(1, 1, 1, k))
+        CASE (item1_mode_diags+570)
+          CALL select_array_segment(nbs, 0, nmasmergssintr23, i_start, i_end)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_bud_aer_mas(i_start:i_end),                      &
+                          mode_diags(1, 1, 1, k))
+        CASE (item1_mode_diags+571)
+          CALL select_array_segment(nbs, 1, 2, i_start_cp, i_end_cp,           &
+                                    dim2_len = nmodes, dim3_index = 4)
+          CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,                &
+                          seg_pvol(i_start_cp:i_end_cp),                       &
+                          mode_diags(1, 1, 1, k))
         CASE DEFAULT
           cmessage = ' Item not found in CASE statement'
           CALL ereport('UKCA_AERO_CTL',UkcaD1codes(n)%item,cmessage)
@@ -4612,6 +4684,11 @@ DO ik = 1, nseg
                                 all_ntp(i)%data_3d(1, 1, 1))
               CASE (cp_oc)
                 i = name2ntpindex('pvol_oc_ait_sol     ')
+                CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,          &
+                                seg_pvol(i_start_cp:i_end_cp),                 &
+                                all_ntp(i)%data_3d(1, 1, 1))
+              CASE (cp_cl)
+                i = name2ntpindex('pvol_ss_ait_sol     ')
                 CALL insert_seg(lb, ncs, nbs, stride_s, model_levels,          &
                                 seg_pvol(i_start_cp:i_end_cp),                 &
                                 all_ntp(i)%data_3d(1, 1, 1))
@@ -4892,7 +4969,9 @@ END DO  ! ik loop over segments
 ! End of OpenMP
 
 ! Deallocate lookup tables in dust impaction scavenging routine
-IF (l_dust_mp_slinn_impc_scav) CALL ukca_impc_scav_dust_dealloc()
+IF (glomap_config%l_dust_mp_slinn_impc_scav) THEN
+  CALL ukca_impc_scav_dust_dealloc()
+END IF
 
 ! postponed reporting of nbadmdt from before aero_step
 DO imode = 1, nmodes

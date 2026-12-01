@@ -283,7 +283,7 @@ ELSE IF (ukca_config%l_ukca_offline_be) THEN
 
   ! Offline oxidants scheme with aerosol chemistry
   ! ==============================================
-  n_chem_emissions = 8    ! 2D emission fields
+  n_chem_emissions = 9    ! 2D emission fields
   n_3d_emissions = 3       ! SO2_nat, BC & OC biomass
   n_aero_tracers = 7       ! DMS, SO2... aerosol precursor species
   n_chem_tracers = 0
@@ -299,15 +299,15 @@ ELSE IF (ukca_config%l_ukca_offline_be) THEN
   nmax_strat_fluxdiags = n_chem_tracers
 
   ! Table refers to emissions, more species may be emitted using surrogates
-  em_chem_spec(1:11) =                                                         &
+  em_chem_spec(1:12) =                                                         &
   ['BC_fossil ','BC_biofuel','OM_fossil ','OM_biofuel',                        &
     'Monoterp  ','SO2_low   ','SO2_high  ','DMS       ',                       &
-    'SO2_nat   ','BC_biomass','OM_biomass']
+    'SO2_nat   ','BC_biomass','OM_biomass','GESS      ']
 
   ! adding microplastics to em_chem_spec
   IF (ukca_config%l_ukca_mode .AND. glomap_config%i_mode_setup == 13) THEN
-    em_chem_spec(12) = microplastic_spec(1)
-    em_chem_spec(13) = microplastic_spec(2)
+    em_chem_spec(13) = microplastic_spec(1)
+    em_chem_spec(14) = microplastic_spec(2)
   END IF
 
 ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
@@ -367,7 +367,7 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
       nr_phot        = 55         ! photolytic (ATA)
 
     ELSE  ! If using aerosol chemistry
-      n_chem_emissions = 19      ! em_chem_spec below
+      n_chem_emissions = 20      ! em_chem_spec below
       n_3d_emissions   = 4       ! BC, OC, volc SO2 & aircraft NOX
 
       ! add extra allocation for microplastics (i_mode_setup 13)
@@ -376,13 +376,13 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
       END IF
 
       ALLOCATE(em_chem_spec(n_chem_emissions+n_3d_emissions))
-      em_chem_spec(1:23) =                                                     &
+      em_chem_spec(1:24) =                                                     &
           ['NO        ','CH4       ','CO        ','HCHO      ',                &
             'C2H6      ','C3H8      ','Me2CO     ','MeCHO     ',               &
             'C5H8      ','BC_fossil ','BC_biofuel','OM_fossil ',               &
             'OM_biofuel','Monoterp  ','MeOH      ','SO2_low   ',               &
             'SO2_high  ','NH3       ','DMS       ','SO2_nat   ',               &
-            'BC_biomass','OM_biomass','NO_aircrft']
+            'BC_biomass','OM_biomass','NO_aircrft','GESS      ']
       IF (ukca_config%i_ukca_chem_version >= ichem_ver132) THEN
         ! Include secondary organic species from isoprene oxidation (SEC_ORG_I)
         n_aero_tracers = 13
@@ -399,8 +399,8 @@ ELSE IF (ukca_config%l_ukca_strat .OR. ukca_config%l_ukca_strattrop .OR.       &
 
       ! adding microplastics to em_chem_spec
       IF (ukca_config%l_ukca_mode .AND. glomap_config%i_mode_setup == 13) THEN
-        em_chem_spec(24) = microplastic_spec(1)
-        em_chem_spec(25) = microplastic_spec(2)
+        em_chem_spec(25) = microplastic_spec(1)
+        em_chem_spec(26) = microplastic_spec(2)
       END IF
 
     END IF
@@ -421,7 +421,7 @@ ELSE IF (ukca_config%l_ukca_offline) THEN
 
   ! Offline oxidants scheme with aerosol chemistry
   ! ==============================================
-  n_chem_emissions = 8     ! 2D emission fields
+  n_chem_emissions = 9     ! 2D emission fields
   n_3d_emissions = 3       ! SO2_nat, BC & OC biomass
   n_aero_tracers = 7       ! DMS, SO2... aerosol precursor species
   n_chem_tracers = 0
@@ -437,15 +437,15 @@ ELSE IF (ukca_config%l_ukca_offline) THEN
   nmax_strat_fluxdiags = n_chem_tracers
 
   ! Table refers to emissions, more species may be emitted using surrogates
-  em_chem_spec(1:11) =                                                         &
+  em_chem_spec(1:12) =                                                         &
   ['BC_fossil ','BC_biofuel','OM_fossil ','OM_biofuel',                        &
     'Monoterp  ','SO2_low   ','SO2_high  ','DMS       ',                       &
-    'SO2_nat   ','BC_biomass','OM_biomass']
+    'SO2_nat   ','BC_biomass','OM_biomass','GESS      ']
 
   ! adding microplastics to em_chem_spec
   IF (ukca_config%l_ukca_mode .AND. glomap_config%i_mode_setup == 13) THEN
-    em_chem_spec(12) = microplastic_spec(1)
-    em_chem_spec(13) = microplastic_spec(2)
+    em_chem_spec(13) = microplastic_spec(1)
+    em_chem_spec(14) = microplastic_spec(2)
   END IF
 
   ! CRI-Strat and CRI-Strat 2 chemistry

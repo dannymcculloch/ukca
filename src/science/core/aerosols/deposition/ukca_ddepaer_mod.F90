@@ -233,7 +233,8 @@ USE ukca_setup_indices,      ONLY: nmasddepbcaccsol,                           &
                                    nmasddepmpaitsol, nmasddepmpaccsol,         &
                                    nmasddepmpcorsol, nmasddepmpaitins,         &
                                    nmasddepmpaccins, nmasddepmpcorins,         &
-                                   nmasddepdusupins, nmasddepmpsupins
+                                   nmasddepdusupins, nmasddepmpsupins,         &
+                                   nmasddepssaitsol
 USE ukca_ddepaer_coeff_mod,  ONLY: alpha, cr, yr, ls_ice, ls_ocean, ls_soil,   &
                                    ls_water
 
@@ -509,6 +510,11 @@ DO imode=1,nmodes
           END IF
         END IF
         IF (icp == cp_cl) THEN
+          IF ((imode == mode_ait_sol) .AND. (nmasddepssaitsol > 0)) THEN
+            WHERE (mask4(:))                                                   &
+             bud_aer_mas(:,nmasddepssaitsol)=                                  &
+             bud_aer_mas(:,nmasddepssaitsol)+delmddep(:)
+          END IF
           IF ((imode == mode_acc_sol) .AND. (nmasddepssaccsol > 0)) THEN
             WHERE (mask4(:))                                                   &
              bud_aer_mas(:,nmasddepssaccsol)=                                  &

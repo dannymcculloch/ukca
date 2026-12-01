@@ -268,6 +268,7 @@ INTEGER :: icosoh   ! DMS +OH -->   SO2
 INTEGER :: nmasprimsuaitsol ! for primary SU ems (all srces) to Aitsol
 INTEGER :: nmasprimsuaccsol ! for primary SU ems (all srces) to accsol
 INTEGER :: nmasprimsucorsol ! for primary SU ems (all srces) to corsol
+INTEGER :: nmasprimssaitsol ! for primary SS ems (ocean) to aitsol
 INTEGER :: nmasprimssaccsol ! for primary SS ems (ocean) to accsol
 INTEGER :: nmasprimsscorsol ! for primary SS ems (ocean) to corsol
 INTEGER :: nmasprimbcaitsol ! for primary BC ems (all srces) to Aitsol
@@ -278,6 +279,7 @@ INTEGER :: nmasddepsunucsol ! for drydep of SU from nucsol
 INTEGER :: nmasddepsuaitsol ! for drydep of SU from Aitsol
 INTEGER :: nmasddepsuaccsol ! for drydep of SU from accsol
 INTEGER :: nmasddepsucorsol ! for drydep of SU from corsol
+INTEGER :: nmasddepssaitsol ! for drydep of SS from aitsol
 INTEGER :: nmasddepssaccsol ! for drydep of SS from accsol
 INTEGER :: nmasddepsscorsol ! for drydep of SS from corsol
 INTEGER :: nmasddepbcaitsol ! for drydep of BC from Aitsol
@@ -297,6 +299,7 @@ INTEGER :: nmasnuscsunucsol ! for nuscav of SU from nucsol
 INTEGER :: nmasnuscsuaitsol ! for nuscav of SU from Aitsol
 INTEGER :: nmasnuscsuaccsol ! for nuscav of SU from accsol
 INTEGER :: nmasnuscsucorsol ! for nuscav of SU from corsol
+INTEGER :: nmasnuscssaitsol ! for nuscav of SS from aitsol
 INTEGER :: nmasnuscssaccsol ! for nuscav of SS from accsol
 INTEGER :: nmasnuscsscorsol ! for nuscav of SS from corsol
 INTEGER :: nmasnuscbcaitsol ! for nuscav of BC from Aitsol
@@ -316,6 +319,7 @@ INTEGER :: nmasimscsunucsol ! for imscav of SU from nucsol
 INTEGER :: nmasimscsuaitsol ! for imscav of SU from Aitsol
 INTEGER :: nmasimscsuaccsol ! for imscav of SU from accsol
 INTEGER :: nmasimscsucorsol ! for imscav of SU from corsol
+INTEGER :: nmasimscssaitsol ! for imscav of SS from aitsol
 INTEGER :: nmasimscssaccsol ! for imscav of SS from accsol
 INTEGER :: nmasimscsscorsol ! for imscav of SS from corsol
 INTEGER :: nmasimscbcaitsol ! for imscav of BC from Aitsol
@@ -383,6 +387,8 @@ INTEGER :: nmascoagsointr24 ! for inter-modal coag SO Aitsol->corsol
 INTEGER :: nmascoagsuintr34 ! for inter-modal coag SU accsol->corsol
 INTEGER :: nmascoagbcintr34 ! for inter-modal coag BC accsol->corsol
 INTEGER :: nmascoagocintr34 ! for inter-modal coag OC accsol->corsol
+INTEGER :: nmascoagssintr23 ! for inter-modal coag SS aitsol->accsol
+INTEGER :: nmascoagssintr24 ! for inter-modal coag SS aitsol->corsol
 INTEGER :: nmascoagssintr34 ! for inter-modal coag SS accsol->corsol
 INTEGER :: nmascoagsointr34 ! for inter-modal coag SO accsol->corsol
 INTEGER :: nmascoagbcintr53 ! for inter-modal coag BC Aitins->accsol
@@ -401,6 +407,7 @@ INTEGER :: nmasmergbcintr23 ! for BC mode-merging flux Aitsol->accsol
 INTEGER :: nmasmergocintr23 ! for OC mode-merging flux Aitsol->accsol
 INTEGER :: nmasmergsointr23 ! for SO mode-merging flux Aitsol->accsol
 INTEGER :: nmasmergsuintr34 ! for SU mode-merging flux accsol->corsol
+INTEGER :: nmasmergssintr23 ! for SS mode-merging flux aitsol->accsol
 INTEGER :: nmasmergssintr34 ! for SS mode-merging flux accsol->corsol
 INTEGER :: nmasmergbcintr34 ! for BC mode-merging flux accsol->corsol
 INTEGER :: nmasmergocintr34 ! for OC mode-merging flux accsol->corsol
@@ -409,6 +416,7 @@ INTEGER :: nmasprocsuintr23 ! for SU cloud-processing Aitsol->accsol
 INTEGER :: nmasprocbcintr23 ! for BC cloud-processing Aitsol->accsol
 INTEGER :: nmasprococintr23 ! for OC cloud-processing Aitsol->accsol
 INTEGER :: nmasprocsointr23 ! for SO cloud-processing Aitsol->accsol
+INTEGER :: nmasprocssintr23 ! for SS cloud-processing Aitsol->accsol
 !
 ! .. below are new ones for dust & modes 6/7 to be integrated
 INTEGER :: nmasprimduaccsol ! for dust emissions to accsol
@@ -3983,7 +3991,7 @@ CHARACTER(LEN=*), PARAMETER :: RoutineName='UKCA_INDICES_SUSSBCOC_5MODE'
 IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_in,zhook_handle)
 
 ntraer=20          ! # of aerosol advected tracers
-nbudaer=107        ! # of aerosol budget fields
+nbudaer=115        ! # of aerosol budget fields
 ! When used in TOMCAT need to set NVTOT and NTRA in main run script
 !
 ! For orgv1 , NTRAG=16, NADVG=13
@@ -4174,6 +4182,16 @@ nmascondocicorsol = 0  ! OC from isoprene
 nmascondociaitins = 0  ! OC from isoprene
 nmascondociaccins = 0  ! No acc-ins mode in this setup
 nmascondocicorins = 0  ! No cor-ins mode in this setup
+
+! SS Ait sol
+nmasprimssaitsol=108
+nmasddepssaitsol=109
+nmasnuscssaitsol=110
+nmasimscssaitsol=111
+nmascoagssintr23=112
+nmascoagssintr24=113
+nmasmergssintr23=114
+nmasprocssintr23=115
 
 ! .. below are new ones for dust & modes 6/7 to be integrated
 nmasprimduaccsol= 0 ! no DU in this setup

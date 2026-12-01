@@ -1186,7 +1186,7 @@ glomap_variables_local%component_choice(1:ncp)=[1,1,1,1,0,0]
 glomap_variables_local%soluble_choice(1:ncp)=[1,0,0,1,0,0]
 ! Components allowed in each mode (must be consistent with coag_mode)
 glomap_variables_local%component_mode(1,1:ncp)=[1,0,1,0,0,1] !allowed in nuc_sol
-glomap_variables_local%component_mode(2,1:ncp)=[1,1,1,0,0,1] !allowed in ait_sol
+glomap_variables_local%component_mode(2,1:ncp)=[1,1,1,1,0,1] !allowed in ait_sol
 glomap_variables_local%component_mode(3,1:ncp)=[1,1,1,1,1,1] !allowed in acc_sol
 glomap_variables_local%component_mode(4,1:ncp)=[1,1,1,1,1,1] !allowed in cor_sol
 glomap_variables_local%component_mode(5,1:ncp)=[0,1,1,0,0,0] !allowed in ait_ins

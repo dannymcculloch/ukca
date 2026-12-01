@@ -173,7 +173,7 @@ USE ukca_setup_indices, ONLY: nmascoagsuintr12,                                &
          nmascoagnhintr23, nmascoagnhintr24, nmascoagnhintr34,                 &
          nmascoagnnintr34, nmascoagmpintr23, nmascoagmpintr24,                 &
          nmascoagmpintr34, nmascoagmpintr53, nmascoagmpintr54,                 &
-         nmascoagmpintr64,                                                     &
+         nmascoagmpintr64, nmascoagssintr23, nmascoagssintr24,                 &
          nmascoagsuintr18, nmascoagocintr18, nmascoagsointr18,                 &
          mh2so4
 
@@ -722,6 +722,11 @@ DO imode=1,nmodes
                   bud_aer_mas(:,nmascoagocintr23)=                             &
                   bud_aer_mas(:,nmascoagocintr23)+mtran(:,cp_oc,imode,jmode)
               END IF
+              IF ((icp == cp_cl) .AND. (nmascoagssintr23 > 0)) THEN
+                WHERE (mask3(:))                                               &
+                  bud_aer_mas(:,nmascoagssintr23)=                             &
+                  bud_aer_mas(:,nmascoagssintr23)+mtran(:,cp_cl,imode,jmode)
+              END IF
               IF ((icp == cp_so) .AND. (nmascoagsointr23 > 0)) THEN
                 WHERE (mask3(:))                                               &
                   bud_aer_mas(:,nmascoagsointr23)=                             &
@@ -758,6 +763,11 @@ DO imode=1,nmodes
                 WHERE (mask3(:))                                               &
                   bud_aer_mas(:,nmascoagocintr24)=                             &
                   bud_aer_mas(:,nmascoagocintr24)+mtran(:,cp_oc,imode,jmode)
+              END IF
+              IF ((icp == cp_cl) .AND. (nmascoagssintr24 > 0)) THEN
+                WHERE (mask3(:))                                               &
+                  bud_aer_mas(:,nmascoagssintr24)=                             &
+                  bud_aer_mas(:,nmascoagssintr24)+mtran(:,cp_cl,imode,jmode)
               END IF
               IF ((icp == cp_so) .AND. (nmascoagsointr24 > 0)) THEN
                 WHERE (mask3(:))                                               &

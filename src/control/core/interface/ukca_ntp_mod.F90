@@ -161,6 +161,7 @@ USE ukca_fieldname_mod, ONLY: maxlen_fieldname, is_mode_ntp,                   &
   fldname_pvol_su_ait_sol,                                                     &
   fldname_pvol_bc_ait_sol,                                                     &
   fldname_pvol_oc_ait_sol,                                                     &
+  fldname_pvol_ss_ait_sol,                                                     &
   fldname_pvol_so_ait_sol,                                                     &
   fldname_pvol_no3_ait_sol,                                                    &
   fldname_pvol_nh4_ait_sol,                                                    &
@@ -215,7 +216,7 @@ PUBLIC ntp_init, ukca_get_ntp_varlist, ntp_copy_in_1d, ntp_copy_in_3d,         &
 ! The size of the all_ntp array is defined here.
 ! If adding or removing entries remember to change
 ! the size of dim_ntp
-INTEGER, PARAMETER, PUBLIC :: dim_ntp = 137
+INTEGER, PARAMETER, PUBLIC :: dim_ntp = 138
 
 ! Type used to hold all information for each non-transported prognostic.
 ! data_3d, l_required, name
@@ -548,6 +549,7 @@ CALL add_ntp_item(varname=fldname_aerdens_sup_insol)
 CALL add_ntp_item(varname=fldname_pvol_su_ait_sol)
 CALL add_ntp_item(varname=fldname_pvol_bc_ait_sol)
 CALL add_ntp_item(varname=fldname_pvol_oc_ait_sol)
+CALL add_ntp_item(varname=fldname_pvol_ss_ait_sol)
 CALL add_ntp_item(varname=fldname_pvol_so_ait_sol)
 CALL add_ntp_item(varname=fldname_pvol_no3_ait_sol)
 CALL add_ntp_item(varname=fldname_pvol_nh4_ait_sol)
@@ -774,6 +776,8 @@ IF (is_mode_ntp(varname)) THEN
       ntp_req = component(mode_ait_sol,cp_bc) .AND. glomap_config%l_ukca_radaer
     CASE (fldname_pvol_oc_ait_sol)          ! Aitken-sol organic matter
       ntp_req = component(mode_ait_sol,cp_oc) .AND. glomap_config%l_ukca_radaer
+    CASE (fldname_pvol_ss_ait_sol)          ! Aitken-sol sea-salt
+      ntp_req = component(mode_ait_sol,cp_cl) .AND. glomap_config%l_ukca_radaer
     CASE (fldname_pvol_so_ait_sol)          ! Aitken-sol secondary organic
       ntp_req = component(mode_ait_sol,cp_so) .AND. glomap_config%l_ukca_radaer
     CASE (fldname_pvol_no3_ait_sol)         ! Aitken-sol nitrate

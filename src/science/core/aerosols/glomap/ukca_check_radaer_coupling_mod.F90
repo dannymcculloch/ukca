@@ -267,6 +267,14 @@ IF (glomap_config%l_ukca_radaer) THEN
                                                     'pvol_oc_ait_sol'
                 CALL umPrint(umMessage,src=RoutineName)
               END IF
+            CASE (cp_cl)
+              i = name2ntpindex('pvol_ss_ait_sol     ')
+              IF (.NOT. all_ntp(i)%l_required) THEN
+                errcode = 723
+                WRITE(umMessage,'(A40)') 'Error condition for '//              &
+                                                    'pvol_ss_ait_sol'
+                CALL umPrint(umMessage,src=RoutineName)
+              END IF
             CASE (cp_so)
               i = name2ntpindex('pvol_so_ait_sol     ')
               IF (.NOT. all_ntp(i)%l_required) THEN

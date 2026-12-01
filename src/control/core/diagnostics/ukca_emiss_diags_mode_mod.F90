@@ -47,10 +47,11 @@ TYPE :: type_mode_diag_struct
   CHARACTER(LEN=30) :: vname  ! name of variable in file
 END TYPE type_mode_diag_struct
 
-INTEGER, PARAMETER :: num_mode_diags = 28  ! 13 + 8 for nitrate scheme
+INTEGER, PARAMETER :: num_mode_diags = 29  ! 13 + 8 for nitrate scheme
                                            !    + 2 for marine OC
                                            !    + 1 for supins dust
                                            !    + 4 for microplastics
+                                           !    + 1 for Aitken SS
 TYPE(type_mode_diag_struct) :: mode_diag(num_mode_diags)
 
 CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='UKCA_EMISS_DIAGS_MODE_MOD'
@@ -121,6 +122,12 @@ icount = icount + 1
 mode_diag(icount)%item = 203
 mode_diag(icount)%mode = mode_cor_sol
 mode_diag(icount)%component = cp_su
+
+! sea-salt to Aitken-sol
+icount = icount + 1
+mode_diag(icount)%item = 764
+mode_diag(icount)%mode = mode_ait_sol
+mode_diag(icount)%component = cp_cl
 
 ! sea-salt to accum-sol
 icount = icount + 1

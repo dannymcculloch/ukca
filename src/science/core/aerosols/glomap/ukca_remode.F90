@@ -118,7 +118,7 @@ USE ukca_setup_indices, ONLY: nmasmergbcintr23, nmasmergbcintr34,              &
     nmasmergsointr23, nmasmergsointr34, nmasmergssintr34, nmasmergsuintr12,    &
     nmasmergsuintr23, nmasmergsuintr34, nmasmergntintr23, nmasmergnhintr23,    &
     nmasmergntintr34, nmasmergnhintr34, nmasmergnnintr34, nmasmergmpintr23,    &
-    nmasmergmpintr34
+    nmasmergmpintr34, nmasmergssintr23
 
 USE yomhook,   ONLY: lhook, dr_hook
 USE parkind1,  ONLY: jprb, jpim
@@ -298,6 +298,9 @@ DO jl=1,nbox
                   IF ((icp == cp_oc) .AND. (nmasmergocintr23 > 0))             &
                          bud_aer_mas(jl,nmasmergocintr23)=                     &
                          bud_aer_mas(jl,nmasmergocintr23)+dm(icp)
+                  IF ((icp == cp_cl) .AND. (nmasmergssintr23 > 0))             &
+                         bud_aer_mas(jl,nmasmergssintr23)=                     &
+                         bud_aer_mas(jl,nmasmergssintr23)+dm(icp)
                   IF ((icp == cp_so) .AND. (nmasmergsointr23 > 0))             &
                          bud_aer_mas(jl,nmasmergsointr23)=                     &
                          bud_aer_mas(jl,nmasmergsointr23)+dm(icp)

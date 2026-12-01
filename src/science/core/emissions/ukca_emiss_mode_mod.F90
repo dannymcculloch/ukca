@@ -36,7 +36,7 @@
 !
 MODULE ukca_emiss_mode_mod
 
-USE ukca_mode_setup,     ONLY: nmodes, cp_bc, cp_oc, cp_su, cp_mp
+USE ukca_mode_setup,     ONLY: nmodes, cp_bc, cp_oc, cp_su, cp_mp, cp_cl
 
 USE ukca_config_specification_mod, ONLY: glomap_config, glomap_variables,      &
                                          i_suss_4mode,                         &
@@ -65,7 +65,7 @@ IMPLICIT NONE
 
 ! List of all allowable offline emissions for testing if a given emission
 ! in a netCDF file is an aerosol emission field.
-CHARACTER(LEN=10), PARAMETER :: aero_ems_species(11) = ["BC_biomass",          &
+CHARACTER(LEN=10), PARAMETER :: aero_ems_species(12) = ["BC_biomass",          &
                                                         "OM_biomass",          &
                                                         "BC_fossil ",          &
                                                         "OM_fossil ",          &
@@ -75,7 +75,8 @@ CHARACTER(LEN=10), PARAMETER :: aero_ems_species(11) = ["BC_biomass",          &
                                                         "SO2_high  ",          &
                                                         "SO2_nat   ",          &
                                                         "MP_frgmnts",          &
-                                                        "MP_fibres "           ]
+                                                        "MP_fibres ",          &
+                                                        "GESS      "           ]
 
 CHARACTER(LEN=*), PARAMETER, PRIVATE :: ModuleName='UKCA_EMISS_MODE_MOD'
 
@@ -197,6 +198,7 @@ INTEGER :: jmode          ! loop index
 ! the active component which this component is emitted into
 INTEGER :: this_cp_oc
 INTEGER :: this_cp_bc
+INTEGER :: this_cp_cl
 
 INTEGER (KIND=jpim), PARAMETER :: zhook_in  = 0
 INTEGER (KIND=jpim), PARAMETER :: zhook_out = 1
@@ -274,9 +276,11 @@ l_emfile_mp_fibre = .FALSE.
 IF (glomap_config%i_mode_setup == i_solinsol_6mode) THEN
   this_cp_bc = cp_su
   this_cp_oc = cp_su
+  this_cp_cl = cp_su
 ELSE
   this_cp_bc = cp_bc
   this_cp_oc = cp_oc
+  this_cp_cl = cp_cl
 END IF
 
 SELECT CASE(iso2ems)
@@ -339,6 +343,11 @@ CASE (3)
     mode_frac(:) = [ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.000229, 0.999771]
     mode_diam(:) = [rmdi,rmdi,rmdi,rmdi,rmdi,rmdi,1118.0,13427.0]
     mode_stdev(:) = [rmdi,rmdi,rmdi,rmdi,rmdi,rmdi,1.59,1.8]
+  CASE ('GESS')
+    icp=this_cp_cl
+    mode_frac(:) = [ 0.0, 0.7, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0 ]
+    mode_diam(:) = 40.0
+    mode_stdev(:) = 1.11 
   CASE DEFAULT
     cmessage = 'No emission information coded for ' // TRIM(tracer_name)
     CALL ereport ('UKCA_DEF_MODE_EMISS', iso2ems, cmessage)

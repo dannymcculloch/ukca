@@ -276,7 +276,8 @@ DO jv = 1,nbins
     !                 (cutoff is lowest dry radius for the Gong-Monahan scheme)
 
     modemt=0
-    IF (drmid(jv) <  0.5*ddplim0(4)) modemt=3    ! soluble accum. mode
+    IF (drmid(jv) <  0.5*ddplim0(3)) modemt=2    ! soluble Aitken. mode
+    IF (drmid(jv) >= 0.5*ddplim0(3)) modemt=3    ! soluble accum. mode
     IF (drmid(jv) >= 0.5*ddplim0(4)) modemt=4    ! soluble coarse mode
 
     ! .. now emit according to widths as set in DDPLIM0 rather than

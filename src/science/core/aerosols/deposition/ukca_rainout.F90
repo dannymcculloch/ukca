@@ -153,7 +153,8 @@ USE ukca_setup_indices,  ONLY: nmasnuscsunucsol,                               &
                                nmasnuscmpcorsol, nmasnuscmpaitsol,             &
                                nmasnuscmpaccsol, nmasnuscmpcorins,             &
                                nmasnuscmpaitins, nmasnuscmpaccins,             &
-                               nmasnuscdusupins, nmasnuscmpsupins
+                               nmasnuscdusupins, nmasnuscmpsupins,             &
+                               nmasnuscssaitsol
 
 USE yomhook, ONLY: lhook, dr_hook
 USE parkind1, ONLY: jprb, jpim
@@ -527,6 +528,9 @@ DO jl=1,nbox
                       bud_aer_mas(jl,nmasnuscocaitins)+dm(icp)
                   END IF
                   IF (icp == cp_cl) THEN
+                    IF ((imode == mode_ait_sol) .AND. (nmasnuscssaitsol > 0))  &
+                      bud_aer_mas(jl,nmasnuscssaitsol)=                        &
+                      bud_aer_mas(jl,nmasnuscssaitsol)+dm(icp)
                     IF ((imode == mode_acc_sol) .AND. (nmasnuscssaccsol > 0))  &
                       bud_aer_mas(jl,nmasnuscssaccsol)=                        &
                       bud_aer_mas(jl,nmasnuscssaccsol)+dm(icp)
